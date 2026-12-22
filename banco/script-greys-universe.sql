@@ -13,7 +13,7 @@ CREATE TABLE usuario (
 idUsuario INT PRIMARY KEY AUTO_INCREMENT,
 nome VARCHAR(45),
 email VARCHAR(45) UNIQUE,
-senha VARCHAR(45),
+senha CHAR(60),
 fkPersonagem INT,
 CONSTRAINT fkPersonagemUsuario FOREIGN KEY (fkPersonagem)
 	REFERENCES personagem(idPersonagem)

@@ -1,3 +1,4 @@
+let bcrypt = require("bcryptjs");
 let usuarioModel = require("../models/usuarioModel");
 
 function autenticar(req, res) {
@@ -9,19 +10,26 @@ function autenticar(req, res) {
     } else if (senha == null) {
         res.status(400).send("Sua senha não chegou na API!");
     } else {
-        usuarioModel.autenticar(email, senha)
+        usuarioModel.buscarPorEmail(email)
             .then(function (resultado) {
-                if (resultado.length == 1) {
-                    res.json({
-                        idUsuario: resultado[0].idUsuario,
-                        nome: resultado[0].nome,
-                        email: resultado[0].email,
-                        fkPersonagem: resultado[0].fkPersonagem
-                    });
-                } else if (resultado.length == 0) {
+                if (resultado.length == 0) {
                     res.status(403).send("Email e/ou senha inválido(s)");
                 } else {
-                    res.status(403).send("Mais de um usuário com o mesmo login e senha!");
+                    let usuario = resultado[0];
+
+                    return bcrypt.compare(String(senha), usuario.senha)
+                        .then(function (senhaCorreta) {
+                            if (senhaCorreta) {
+                                res.json({
+                                    idUsuario: usuario.idUsuario,
+                                    nome: usuario.nome,
+                                    email: usuario.email,
+                                    fkPersonagem: usuario.fkPersonagem
+                                });
+                            } else {
+                                res.status(403).send("Email e/ou senha inválido(s)");
+                            }
+                        });
                 }
             })
             .catch(function (erro) {
@@ -43,7 +51,10 @@ function cadastrar(req, res) {
     } else if (senha == null) {
         res.status(400).send("Sua senha não chegou na API!");
     } else {
-        usuarioModel.cadastrar(nome, email, senha)
+        bcrypt.hash(String(senha), 10)
+            .then(function (senhaHash) {
+                return usuarioModel.cadastrar(nome, email, senhaHash);
+            })
             .then(function (resultado) {
                 res.json(resultado);
             })

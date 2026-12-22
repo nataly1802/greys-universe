@@ -10,7 +10,7 @@ Autora: **Nataly Rufino Pereira Gutierrez**
 ## O que o site faz
 
 - **Home:** sobre a série, personagens, carrossel com histórias marcantes, playlist e convite para o quiz
-- **Cadastro e login** com validações em JavaScript
+- **Cadastro e login** com validações em JavaScript, senha guardada com hash (bcrypt) e consultas SQL parametrizadas
 - **Escolha de personagem** para o perfil
 - **Quiz** com 3 níveis (Interno, Residente e Cirurgião Atendente), 10 perguntas cada, correção a cada pergunta e liberação do próximo nível com 70% de acertos
 - **Dashboard** com o personagem escolhido, 4 KPIs, semáforo de cores e gráficos de evolução e de média por nível

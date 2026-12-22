@@ -1,35 +1,35 @@
 let database = require("../database/config");
 
-function autenticar(email, senha) {
+function buscarPorEmail(email) {
     let instrucaoSql = `
-        SELECT idUsuario, nome, email, fkPersonagem
+        SELECT idUsuario, nome, email, senha, fkPersonagem
             FROM usuario
-            WHERE email = '${email}' AND senha = '${senha}';
+            WHERE email = ?;
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [email]);
 }
 
-function cadastrar(nome, email, senha) {
+function cadastrar(nome, email, senhaHash) {
     let instrucaoSql = `
         INSERT INTO usuario (nome, email, senha)
-            VALUES ('${nome}', '${email}', '${senha}');
+            VALUES (?, ?, ?);
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [nome, email, senhaHash]);
 }
 
 function atualizarPersonagem(idUsuario, idPersonagem) {
     let instrucaoSql = `
-        UPDATE usuario SET fkPersonagem = ${idPersonagem}
-            WHERE idUsuario = ${idUsuario};
+        UPDATE usuario SET fkPersonagem = ?
+            WHERE idUsuario = ?;
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [idPersonagem, idUsuario]);
 }
 
 module.exports = {
-    autenticar,
+    buscarPorEmail,
     cadastrar,
     atualizarPersonagem
 };
