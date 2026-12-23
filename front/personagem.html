@@ -40,6 +40,7 @@
         <div class="cartoes" id="div_personagens"></div>
     </div>
 
+    <script src="js/sessao.js"></script>
     <script>
 
         if (sessionStorage.ID_USUARIO == null) {
@@ -60,18 +61,13 @@
                 }
             }
 
-            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${primeiroNome}</span>
+            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${textoSeguro(primeiroNome)}</span>
                                     <a href="#" class="botao-entrar" onclick="sair()">Sair</a>`;
         } else {
             span_conta.innerHTML = `<a href="login.html" class="botao-entrar">Entrar</a>`;
         }
 
-        function sair() {
-            sessionStorage.clear();
-            window.location = "index.html";
-        }
-
-        titulo_boas_vindas.innerHTML = "Olá, " + sessionStorage.NOME_USUARIO + "! Escolha seu personagem";
+        titulo_boas_vindas.innerHTML = "Olá, " + textoSeguro(sessionStorage.NOME_USUARIO) + "! Escolha seu personagem";
 
         listarPersonagens();
 
@@ -112,7 +108,6 @@
 
         function escolher(idPersonagem) {
             let dadosEscolha = {
-                idUsuarioServer: sessionStorage.ID_USUARIO,
                 idPersonagemServer: idPersonagem
             };
 
@@ -123,6 +118,9 @@
                 },
                 body: JSON.stringify(dadosEscolha)
             }).then(function (resposta) {
+                if (sessaoAcabou(resposta)) {
+                    return;
+                }
                 if (resposta.ok) {
                     sessionStorage.PERSONAGEM_USUARIO = idPersonagem;
                     div_exibir.innerHTML = "Personagem escolhido! Entrando...";

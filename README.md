@@ -11,6 +11,7 @@ Autora: **Nataly Rufino Pereira Gutierrez**
 
 - **Home:** sobre a série, personagens, carrossel com histórias marcantes, playlist e convite para o quiz
 - **Cadastro e login** com validações em JavaScript, senha guardada com hash (bcrypt) e consultas SQL parametrizadas
+- **Sessão de login:** a API identifica a pessoa pela sessão guardada no servidor, então cada uma só acessa os próprios resultados
 - **Escolha de personagem** para o perfil
 - **Quiz** com 3 níveis (Interno, Residente e Cirurgião Atendente), 10 perguntas cada, correção a cada pergunta e liberação do próximo nível com 70% de acertos
 - **Dashboard** com o personagem escolhido, 4 KPIs, semáforo de cores e gráficos de evolução e de média por nível
@@ -55,6 +56,8 @@ greys-universe/
    node app.js
    ```
 4. Abra `http://localhost:3333` no navegador.
+
+Para testar a API, rode `npm test` na pasta `api`. Os testes usam um banco em memória e não precisam da VM.
 
 ## Banco de dados
 

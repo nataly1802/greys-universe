@@ -280,6 +280,7 @@
         </div>
     </div>
 
+    <script src="js/sessao.js"></script>
     <script>
 
         if (sessionStorage.ID_USUARIO != null) {
@@ -296,15 +297,10 @@
                 }
             }
 
-            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${primeiroNome}</span>
+            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${textoSeguro(primeiroNome)}</span>
                                     <a href="#" class="botao-entrar" onclick="sair()">Sair</a>`;
         } else {
             span_conta.innerHTML = `<a href="login.html" class="botao-entrar">Entrar</a>`;
-        }
-
-        function sair() {
-            sessionStorage.clear();
-            window.location = "index.html";
         }
 
         let titulosHistorias = [

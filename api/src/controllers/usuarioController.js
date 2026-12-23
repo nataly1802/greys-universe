@@ -20,11 +20,20 @@ function autenticar(req, res) {
                     return bcrypt.compare(String(senha), usuario.senha)
                         .then(function (senhaCorreta) {
                             if (senhaCorreta) {
-                                res.json({
-                                    idUsuario: usuario.idUsuario,
-                                    nome: usuario.nome,
-                                    email: usuario.email,
-                                    fkPersonagem: usuario.fkPersonagem
+                                req.session.regenerate(function (erro) {
+                                    if (erro) {
+                                        console.log("Erro ao criar a sessão: ", erro);
+                                        res.status(500).send("Não foi possível fazer login.");
+                                        return;
+                                    }
+
+                                    req.session.idUsuario = usuario.idUsuario;
+                                    res.json({
+                                        idUsuario: usuario.idUsuario,
+                                        nome: usuario.nome,
+                                        email: usuario.email,
+                                        fkPersonagem: usuario.fkPersonagem
+                                    });
                                 });
                             } else {
                                 res.status(403).send("Email e/ou senha inválido(s)");
@@ -37,6 +46,18 @@ function autenticar(req, res) {
                 res.status(500).json(erro.sqlMessage);
             });
     }
+}
+
+function sair(req, res) {
+    req.session.destroy(function (erro) {
+        if (erro) {
+            console.log("Erro ao sair: ", erro);
+            res.status(500).send("Não foi possível sair.");
+        } else {
+            res.clearCookie("greys.sessao");
+            res.status(204).end();
+        }
+    });
 }
 
 function cadastrar(req, res) {
@@ -66,12 +87,10 @@ function cadastrar(req, res) {
 }
 
 function atualizarPersonagem(req, res) {
-    let idUsuario = req.body.idUsuarioServer;
+    let idUsuario = req.session.idUsuario;
     let idPersonagem = req.body.idPersonagemServer;
 
-    if (idUsuario == null) {
-        res.status(400).send("O id do usuário não chegou na API!");
-    } else if (idPersonagem == null) {
+    if (idPersonagem == null) {
         res.status(400).send("O id do personagem não chegou na API!");
     } else {
         usuarioModel.atualizarPersonagem(idUsuario, idPersonagem)
@@ -87,6 +106,7 @@ function atualizarPersonagem(req, res) {
 
 module.exports = {
     autenticar,
+    sair,
     cadastrar,
     atualizarPersonagem
 };

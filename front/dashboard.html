@@ -62,6 +62,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
+    <script src="js/sessao.js"></script>
     <script>
 
         if (sessionStorage.ID_USUARIO == null) {
@@ -82,18 +83,12 @@
                 }
             }
 
-            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${primeiroNome}</span>
+            span_conta.innerHTML = `<span class="ola-usuario">Olá, ${textoSeguro(primeiroNome)}</span>
                                     <a href="#" class="botao-entrar" onclick="sair()">Sair</a>`;
         } else {
             span_conta.innerHTML = `<a href="login.html" class="botao-entrar">Entrar</a>`;
         }
 
-        function sair() {
-            sessionStorage.clear();
-            window.location = "index.html";
-        }
-
-        let idUsuario = sessionStorage.ID_USUARIO;
         let nomesNiveis = ["Interno", "Residente", "Cirurgião Atendente"];
         let nomesNoBanco = ["facil", "medio", "dificil"];
         let meta = 70;
@@ -136,8 +131,11 @@
         }
 
         function buscarKpis() {
-            fetch(`/tentativas/kpis/${idUsuario}`)
+            fetch("/tentativas/kpis")
                 .then(function (resposta) {
+                    if (sessaoAcabou(resposta)) {
+                        return;
+                    }
                     if (resposta.ok) {
                         resposta.json().then(function (dados) {
                             mostrarKpis(dados[0]);
@@ -173,8 +171,11 @@
         }
 
         function buscarNivelConcluido() {
-            fetch(`/tentativas/nivel-concluido/${idUsuario}`)
+            fetch("/tentativas/nivel-concluido")
                 .then(function (resposta) {
+                    if (sessaoAcabou(resposta)) {
+                        return;
+                    }
                     if (resposta.ok) {
                         resposta.json().then(function (dados) {
                             mostrarNivel(dados[0].maiorNivelConcluido);
@@ -207,8 +208,11 @@
         }
 
         function buscarEvolucao() {
-            fetch(`/tentativas/evolucao/${idUsuario}`)
+            fetch("/tentativas/evolucao")
                 .then(function (resposta) {
+                    if (sessaoAcabou(resposta)) {
+                        return;
+                    }
                     if (resposta.status == 204) {
                         div_kpi_evolucao.innerHTML = `<small>Sua evolução</small><big>—</big><p>Jogue o quiz para começar</p>`;
                     } else if (resposta.ok) {
@@ -367,8 +371,11 @@
         }
 
         function buscarMediaPorNivel() {
-            fetch(`/tentativas/media-nivel/${idUsuario}`)
+            fetch("/tentativas/media-nivel")
                 .then(function (resposta) {
+                    if (sessaoAcabou(resposta)) {
+                        return;
+                    }
                     if (resposta.ok && resposta.status != 204) {
                         resposta.json().then(function (dados) {
                             montarGraficoNiveis(dados);

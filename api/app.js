@@ -5,6 +5,8 @@ require("dotenv").config({ path: caminho_env });
 
 let express = require("express");
 let cors = require("cors");
+let session = require("express-session");
+let crypto = require("crypto");
 let path = require("path");
 
 let PORTA_APP = process.env.APP_PORT;
@@ -23,12 +25,28 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "../front")));
 app.use(cors());
 
+app.use(session({
+    name: "greys.sessao",
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"),
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 2 * 60 * 60 * 1000
+    }
+}));
+
 app.use("/usuarios", usuarioRouter);
 
 app.use("/personagens", personagemRouter);
 
 app.use("/tentativas", tentativaRouter);
 
-app.listen(PORTA_APP, function () {
-    console.log(`Grey's Universe rodando em http://${HOST_APP}:${PORTA_APP}`);
-});
+if (require.main === module) {
+    app.listen(PORTA_APP, function () {
+        console.log(`Grey's Universe rodando em http://${HOST_APP}:${PORTA_APP}`);
+    });
+}
+
+module.exports = app;

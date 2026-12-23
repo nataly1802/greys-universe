@@ -1,14 +1,12 @@
 let tentativaModel = require("../models/tentativaModel");
 
 function registrar(req, res) {
-    let idUsuario = req.body.idUsuarioServer;
+    let idUsuario = req.session.idUsuario;
     let idNivel = req.body.idNivelServer;
     let acertos = req.body.acertosServer;
     let totalPerguntas = req.body.totalPerguntasServer;
 
-    if (idUsuario == null) {
-        res.status(400).send("O id do usuário está vazio!");
-    } else if (idNivel == null) {
+    if (idNivel == null) {
         res.status(400).send("O nível está vazio!");
     } else if (acertos == null) {
         res.status(400).send("Os acertos estão vazios!");
@@ -28,7 +26,7 @@ function registrar(req, res) {
 }
 
 function buscarEvolucao(req, res) {
-    let idUsuario = req.params.idUsuario;
+    let idUsuario = req.session.idUsuario;
 
     tentativaModel.buscarEvolucao(idUsuario)
         .then(function (resultado) {
@@ -46,7 +44,7 @@ function buscarEvolucao(req, res) {
 }
 
 function buscarMediaPorNivel(req, res) {
-    let idUsuario = req.params.idUsuario;
+    let idUsuario = req.session.idUsuario;
 
     tentativaModel.buscarMediaPorNivel(idUsuario)
         .then(function (resultado) {
@@ -64,7 +62,7 @@ function buscarMediaPorNivel(req, res) {
 }
 
 function buscarKpis(req, res) {
-    let idUsuario = req.params.idUsuario;
+    let idUsuario = req.session.idUsuario;
 
     tentativaModel.buscarKpis(idUsuario)
         .then(function (resultado) {
@@ -78,7 +76,7 @@ function buscarKpis(req, res) {
 }
 
 function buscarNivelConcluido(req, res) {
-    let idUsuario = req.params.idUsuario;
+    let idUsuario = req.session.idUsuario;
 
     tentativaModel.buscarNivelConcluido(idUsuario)
         .then(function (resultado) {
