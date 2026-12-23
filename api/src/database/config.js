@@ -1,11 +1,17 @@
 let mysql = require("mysql2");
 
+// O banco na VM é acessado por 127.0.0.1, sem passar pela rede.
+function bancoLocal(host) {
+    return host == "127.0.0.1" || host == "localhost";
+}
+
 let mySqlConfig = {
     host: process.env.DB_HOST,
     database: process.env.DB_DATABASE,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT
+    port: process.env.DB_PORT,
+    allowPublicKeyRetrieval: bancoLocal(process.env.DB_HOST)
 };
 
 function executar(instrucao, valores = []) {
@@ -17,12 +23,15 @@ function executar(instrucao, valores = []) {
 
     return new Promise(function (resolve, reject) {
         let conexao = mysql.createConnection(mySqlConfig);
-        conexao.connect();
+        conexao.on("error", function (erro) {
+            console.log("Erro na conexão com o banco: ", erro.message);
+        });
         conexao.execute(instrucao, valores, function (erro, resultados) {
-            conexao.end();
             if (erro) {
+                conexao.destroy();
                 reject(erro);
             } else {
+                conexao.end();
                 resolve(resultados);
             }
         });
@@ -30,5 +39,6 @@ function executar(instrucao, valores = []) {
 }
 
 module.exports = {
-    executar
+    executar,
+    bancoLocal
 };
